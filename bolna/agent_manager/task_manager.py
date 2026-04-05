@@ -135,6 +135,8 @@ class TaskManager(BaseManager):
         }
 
         self.welcome_message_audio = self.kwargs.pop('welcome_message_audio', None)
+
+        self.welcome_message_delay = task.get("task_config", {}).get("welcome_message_delay", 0)
         # Pre-decode welcome audio for faster playback
         self.preloaded_welcome_audio = base64.b64decode(self.welcome_message_audio) if self.welcome_message_audio else None
         self.observable_variables = {}
@@ -410,12 +412,6 @@ class TaskManager(BaseManager):
                 self.discard_pre_welcome_utterance = self.conversation_config.get("discard_pre_welcome_utterance", False)
                 self._speech_started_before_welcome = False
 
-                # Ambient noise
-                self.ambient_noise = self.conversation_config.get("ambient_noise", False)
-                self.ambient_noise_task = None
-                if self.ambient_noise:
-                    logger.info(f"Ambient noise is True {self.ambient_noise}")
-                    self.soundtrack = f"{self.conversation_config.get('ambient_noise_track', 'coffee-shop')}.wav"
 
         # setting transcriber and synthesizer in parallel
         self.__setup_transcriber()
@@ -655,6 +651,10 @@ class TaskManager(BaseManager):
     async def __forced_first_message(self, timeout=10.0):
         logger.info(f"Executing the first message task")
         try:
+            delay_ms = int(self.welcome_message_delay or 0)
+            if delay_ms > 0:
+                logger.info(f"Welcome message delay set to {delay_ms} ms")
+                await asyncio.sleep(delay_ms / 1000)
             start_time = asyncio.get_running_loop().time()
             while True:
                 elapsed_time = asyncio.get_running_loop().time() - start_time
@@ -1213,7 +1213,7 @@ class TaskManager(BaseManager):
                     mark_data = mark.get('mark_data', {})
                     mark_type = mark_data.get('type', '')
                     text = mark_data.get('text_synthesized', '')
-                    if mark_type in ['pre_mark_message', 'ambient_noise', 'backchanneling'] or not text:
+                    if mark_type in ['pre_mark_message', 'backchanneling'] or not text:
                         continue
                     pending_chunks.append({
                         'text': text,
@@ -1306,10 +1306,9 @@ class TaskManager(BaseManager):
 
         # self.synthesizer_task.cancel()
         # self.synthesizer_task = asyncio.create_task(self.__listen_synthesizer())
-        #for task in self.synthesizer_tasks:
-        #    task.cancel()
-
-        #self.synthesizer_tasks = []
+        for task in self.synthesizer_tasks:
+            task.cancel()
+        self.synthesizer_tasks = []
 
         logger.info(f"Synth Task cancelled seconds")
         if not self.buffered_output_queue.empty():
@@ -2322,6 +2321,10 @@ class TaskManager(BaseManager):
                             logger.info(f"Condition for interruption hit")
                             self.interruption_manager.on_user_speech_started()
                             self.interruption_manager.on_interruption_triggered()
+                            # Tag the ASR turn that was active at interrupt time so
+                            # we can annotate turn_latencies with was_interrupted=True
+                            _asr_turn_id = getattr(self.tools.get("transcriber"), "current_turn_id", None)
+                            self.interruption_manager.record_interrupted_transcriber_turn(_asr_turn_id)
                             self.tools["input"].update_is_audio_being_played(False)
                             await self.__cleanup_downstream_tasks()
                         # User continuation detection: cancel pending response if user continues within grace period
@@ -2337,6 +2340,9 @@ class TaskManager(BaseManager):
 
                             if has_pending_response and within_grace_period and interim_transcript_len > self.number_of_words_for_interruption:
                                 logger.info(f"User continuation detected ({interim_transcript_len} words within {time_since_utterance_end:.0f}ms), canceling pending response")
+                                # on_agent_interrupted_user MUST come before reset_utterance_end_time
+                                # so it can still read the previous turn's utterance_end_time.
+                                self.interruption_manager.on_agent_interrupted_user()
                                 self.interruption_manager.reset_utterance_end_time()
                                 await self.__cleanup_downstream_tasks()
                         elif (self.tools["input"].is_audio_being_played_to_user() or self.response_in_pipeline) and self.tools["input"].welcome_message_played() and self.number_of_words_for_interruption != 0:
@@ -2761,6 +2767,10 @@ class TaskManager(BaseManager):
                         self.tools["input"].update_is_audio_being_played(True)
                         self.response_in_pipeline = False
                         await self.tools["output"].handle(message)
+                        # Track when agent audio first starts flowing for this sequence.
+                        # Deduplicated inside on_agent_speech_started — safe to call per chunk.
+                        if sequence_id is not None and sequence_id != -1:
+                            self.interruption_manager.on_agent_speech_started(sequence_id)
                         try:
                             duration = calculate_audio_duration(len(message["data"]), self.sampling_rate, format=message['meta_info']['format'])
                             self.conversation_recording['output'].append({'data': message['data'], "start_time": time.time(), "duration": duration})
@@ -2792,9 +2802,14 @@ class TaskManager(BaseManager):
                 if should_continue_outer_loop:
                     continue
 
-                # Signal that the turn's audio has been fully flushed to the output
+                # Signal that the turn's audio has been fully flushed to the output.
+                # This is reached only in the SEND path (BLOCK path breaks before here),
+                # so it is a reliable signal that a complete response was delivered.
                 if message['meta_info'].get("end_of_llm_stream", False) or message['meta_info'].get("end_of_synthesizer_stream", False):
                     self._turn_audio_flushed.set()
+                    if message['meta_info'].get("end_of_synthesizer_stream", False):
+                        self.interruption_manager.on_successful_response_delivered()
+                        self.interruption_manager.on_agent_speech_ended()
                     # Reset asked_if_user_is_still_there flag after any message except is_user_online_message
                     if message['meta_info'].get('message_category', '') != 'is_user_online_message':
                         self.asked_if_user_is_still_there = False
@@ -2979,33 +2994,6 @@ class TaskManager(BaseManager):
         except Exception as e:
             logger.error(f"Exception in __first_message {str(e)}")
 
-    async def __start_transmitting_ambient_noise(self):
-        try:
-            audio = await get_raw_audio_bytes(f'{os.getenv("AMBIENT_NOISE_PRESETS_DIR")}/{self.soundtrack}', local=True, is_location=True)
-            audio = resample(audio, self.sampling_rate, format = "wav")
-            if self.task_config["tools_config"]["output"]["provider"] in SUPPORTED_OUTPUT_TELEPHONY_HANDLERS.keys():
-                audio = wav_bytes_to_pcm(audio)
-            logger.info(f"Length of audio {len(audio)} {self.sampling_rate}")
-            # TODO whenever this feature is redone ensure to have a look at the metadata of other messages which have the sequence_id of -1. Fields such as end_of_synthesizer_stream and end_of_llm_stream would need to be added here
-            if self.should_record:
-                meta_info={'io': 'default', 'message_category': 'ambient_noise', "request_id": str(uuid.uuid4()), "sequence_id": -1, "type":'audio', 'format': 'wav'}
-            else:
-
-                meta_info={'io': self.tools["output"].get_provider(), 'message_category': 'ambient_noise', 'stream_sid': self.stream_sid , "request_id": str(uuid.uuid4()), "cached": True, "type":'audio', "sequence_id": -1, 'format': 'pcm'}
-            while True:
-                logger.info(f"Before yielding ambient noise")
-                for chunk in yield_chunks_from_memory(audio, self.output_chunk_size*2):
-                    # Only play ambient noise if no content is being transmitted
-                    # Check if any real content audio (sequence_id > 0) is being played
-                    is_content_playing = self.tools["input"].is_audio_being_played_to_user()
-                    
-                    if not is_content_playing:
-                        logger.info(f"Transmitting ambient noise {len(chunk)}")
-                        await self.tools["output"].handle(create_ws_data_packet(chunk, meta_info=meta_info))
-                    logger.info("Sleeping for 800 ms")
-                    await asyncio.sleep(0.5)
-        except Exception as e:
-            logger.error(f"Something went wrong while transmitting noise {e}")
 
     async def handle_init_event(self, init_meta_data):
         """
@@ -3089,8 +3077,7 @@ class TaskManager(BaseManager):
 
                     if self.should_backchannel:
                         self.backchanneling_task = asyncio.create_task(self.__check_for_backchanneling())
-                    if self.ambient_noise:
-                        self.ambient_noise_task = asyncio.create_task(self.__start_transmitting_ambient_noise())
+
                 try:
                     await asyncio.gather(*tasks)
                 except asyncio.CancelledError:
@@ -3192,6 +3179,9 @@ class TaskManager(BaseManager):
             if "synthesizer" in self.tools and self.synthesizer_task is not None:
                 tasks_to_cancel.append(process_task_cancellation(self.synthesizer_task, 'synthesizer_task'))
                 tasks_to_cancel.append(process_task_cancellation(self.synthesizer_monitor_task, 'synthesizer_monitor_task'))
+                for task in self.synthesizer_tasks:
+                    tasks_to_cancel.append(process_task_cancellation(task, 'synthesizer_task_item'))
+                self.synthesizer_tasks = []
 
             # Transcriber cleanup
             if "transcriber" in self.tools:
@@ -3205,6 +3195,14 @@ class TaskManager(BaseManager):
 
                 self.transcriber_latencies.turn_latencies = self.tools["transcriber"].turn_latencies
                 self.synthesizer_latencies.turn_latencies = self.tools["synthesizer"].turn_latencies
+
+                # Annotate each transcriber turn with was_interrupted so callers
+                # can see which ASR turns had a user barge-in without cross-referencing
+                # the separate interruption_events list.
+                _interrupted_ids = self.interruption_manager.interrupted_transcriber_turn_ids
+                for _turn in self.transcriber_latencies.turn_latencies:
+                    _tid = _turn.get("turn_id") or _turn.get("sequence_id")
+                    _turn["was_interrupted"] = _tid in _interrupted_ids if _tid is not None else False
 
                 # Collect language detection latency if available
                 if hasattr(self, 'language_detector') and self.language_detector.latency_data:
@@ -3227,7 +3225,10 @@ class TaskManager(BaseManager):
                         "rag_latencies": self.rag_latencies,
                         "routing_latencies": self.routing_latencies,
                         "welcome_message_sent_ts": None,
-                        "stream_sid_ts": None
+                        "stream_sid_ts": None,
+                        "interruption_stats": self.interruption_manager.get_interruption_stats(
+                            self.conversation_start_init_ts
+                        ),
                     },
                     "hangup_detail": self.hangup_detail
                 }
@@ -3243,7 +3244,6 @@ class TaskManager(BaseManager):
                 tasks_to_cancel.append(process_task_cancellation(self.output_task,'output_task'))
                 tasks_to_cancel.append(process_task_cancellation(self.hangup_task,'hangup_task'))
                 tasks_to_cancel.append(process_task_cancellation(self.backchanneling_task, 'backchanneling_task'))
-                tasks_to_cancel.append(process_task_cancellation(self.ambient_noise_task, 'ambient_noise_task'))
                 # tasks_to_cancel.append(process_task_cancellation(self.initial_silence_task, 'initial_silence_task'))
                 tasks_to_cancel.append(process_task_cancellation(self.first_message_task, 'first_message_task'))
                 tasks_to_cancel.append(process_task_cancellation(self.dtmf_task, 'dtmf_task'))
