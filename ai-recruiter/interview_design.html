@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#f4f1ff",
+            "tertiary-container": "#53ddfc",
+            "surface-container-high": "#d2e4ff",
+            "primary-fixed": "#9795ff",
+            "outline": "#68788f",
+            "on-secondary-fixed-variant": "#515c70",
+            "on-secondary-fixed": "#354053",
+            "tertiary-fixed-dim": "#40ceed",
+            "surface-variant": "#c9deff",
+            "surface-container": "#dce9ff",
+            "on-surface-variant": "#4d5d73",
+            "on-primary-fixed-variant": "#1a0099",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed": "#000000",
+            "tertiary-dim": "#005867",
+            "primary-container": "#9795ff",
+            "on-tertiary-fixed-variant": "#005564",
+            "tertiary": "#006576",
+            "on-error-container": "#510017",
+            "on-surface": "#203044",
+            "on-primary-container": "#14007e",
+            "secondary-fixed": "#d8e3fb",
+            "inverse-primary": "#8582ff",
+            "on-tertiary": "#def7ff",
+            "error-container": "#f74b6d",
+            "primary-dim": "#3d30d4",
+            "surface": "#f4f6ff",
+            "on-background": "#203044",
+            "background": "#f4f6ff",
+            "on-secondary": "#eff2ff",
+            "outline-variant": "#9eaec7",
+            "on-error": "#ffefef",
+            "primary-fixed-dim": "#8885ff",
+            "secondary-container": "#d8e3fb",
+            "primary": "#4a40e0",
+            "tertiary-fixed": "#53ddfc",
+            "on-secondary-container": "#475266",
+            "surface-dim": "#bdd6fc",
+            "secondary-dim": "#455064",
+            "secondary": "#515c70",
+            "secondary-fixed-dim": "#cad5ed",
+            "error": "#b41340",
+            "inverse-on-surface": "#8e9eb7",
+            "error-dim": "#a70138",
+            "on-tertiary-fixed": "#003640",
+            "inverse-surface": "#000f21",
+            "surface-bright": "#f4f6ff",
+            "surface-tint": "#4a40e0",
+            "on-tertiary-container": "#004b58",
+            "surface-container-highest": "#c9deff",
+            "surface-container-low": "#eaf1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "headline": ["Manrope"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .glass-panel {
+      background: rgba(201, 222, 255, 0.6);
+      backdrop-filter: blur(20px);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #9eaec7;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="bg-surface font-body text-on-surface overflow-hidden h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="bg-[#f4f6ff] dark:bg-slate-950 flex justify-between items-center px-8 h-16 w-full docked full-width top-0 z-40">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-black text-[#4a40e0] dark:text-[#9795ff] tracking-tighter font-headline">Cognitive Concierge</span>
+<nav class="hidden md:flex items-center space-x-6 h-full">
+<a class="text-[#4d5d73] dark:text-slate-400 font-headline font-bold tracking-tight hover:bg-[#ffffff]/50 dark:hover:bg-slate-800 transition-colors px-3 py-1 rounded-lg" href="#">Talent Pool</a>
+<a class="text-[#4a40e0] dark:text-[#9795ff] border-b-2 border-[#4a40e0] font-headline font-bold tracking-tight px-3 py-1" href="#">Interviews</a>
+<a class="text-[#4d5d73] dark:text-slate-400 font-headline font-bold tracking-tight hover:bg-[#ffffff]/50 dark:hover:bg-slate-800 transition-colors px-3 py-1 rounded-lg" href="#">Library</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant p-2 rounded-full hover:bg-[#ffffff]/50">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant p-2 rounded-full hover:bg-[#ffffff]/50">history_edu</button>
+<button class="bg-primary text-on-primary font-headline font-bold py-2 px-5 rounded-lg text-sm shadow-md transition-all active:opacity-80">Start Session</button>
+<img alt="Lead Recruiter Profile" class="w-8 h-8 rounded-full border-2 border-primary-container" data-alt="close up professional headshot of a senior recruiter with a friendly smile in a modern office environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJ-DtiY8v64GYx8mo2TVcKNnWtnmuGu5teECp85b0Qe5tWL_bGEp3dw1OuScZC_rw2lVfNvRYztE9DLESQtx5v7kiwduPFjJ9lsHz4NcUSDtqfoi_aHD8TpIZnWqJuW_QgVSAM26z8N9bbPS7MPr2dtLVAZsFpnjImOr2mCxftvjYSHO9n01oE9ZbiZRn2aPRfDAIuyBSca_7YPGNdjosLXsQf8PrdOiJVJKiXtoQzScGwKGjtLKKmiRdjNWAayL_-mPmJuy3r0Moa"/>
+</div>
+</header>
+<main class="flex-1 flex overflow-hidden p-6 gap-6">
+<!-- Left Column: Video Feeds & Collaboration -->
+<div class="flex-1 flex flex-col gap-6 relative">
+<!-- Video Area Container -->
+<div class="relative flex-1 bg-on-surface rounded-xl overflow-hidden shadow-2xl group">
+<img class="w-full h-full object-cover opacity-90" data-alt="high quality webcam stream of a young student candidate sitting in a clean bright room looking focused during a video call" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd2xDUXRrn1MblSMc1vHSqO2fr54bpg2frmaz0m4-EJ--gKHj6zvOcFAja-DXryAHSvzwpm4ZNOrfjf4T3tzlxgCgt0156qw1K3TFQIX3lR94AciFK4UkKqw6eXgvMkz3OdwVbFBgAXAyKhLAANn7M8yR8-MWJa0D7L-KYzyAjXcSTX4O-F9HxImOOXAgcTM54TaNvD084JN32CnlXfOA03kzmh83rGaB3NwHKDqOWtmF4AUJdkmKt78dHu1-s1rDPl-O0CXSUnvFp"/>
+<!-- Recruiter Pip -->
+<div class="absolute bottom-6 right-6 w-48 h-32 bg-slate-800 rounded-lg border-2 border-white/20 shadow-xl overflow-hidden z-10">
+<img class="w-full h-full object-cover" data-alt="professional woman in her 40s wearing a headset smiling warmly towards the camera in a modern minimalist office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRxicBsOCxru2af7NvbgIOBF_2SGOTfOEHGLQK8H-WkyPbY7ehMIElFd-OekuSN82oy0K9vwAA-iXEiz5OVdIls-rnaDCX8G7o5scfxFWJwlK7T_17rmgRd6SZr_rlqTsSNxT3TCAnvKQQQzoW_x2wO7LrUEi_xMm59L6LgL1RBdZRyFHut765Qxx8TEbao9X30tkzs7OpJqk2CjPJJfe2VZ9KGwDmW1ZRZLPt_WwCjYgW8fwbWrWkiqHSha9r-jMoiTaTaY-VHrPe"/>
+<div class="absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 bg-tertiary-container rounded-full animate-pulse"></span>
+<span class="text-[10px] text-white font-medium">YOU</span>
+</div>
+</div>
+<!-- Candidate Meta -->
+<div class="absolute top-6 left-6 z-10 flex flex-col gap-2">
+<div class="glass-panel px-4 py-2 rounded-lg flex items-center gap-3">
+<div class="w-2 h-2 bg-error rounded-full"></div>
+<span class="text-white font-headline font-bold text-sm tracking-tight">LIVE: Alex Thompson</span>
+</div>
+<div class="glass-panel px-3 py-1.5 rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-container text-sm" data-weight="fill">verified</span>
+<span class="text-white/90 text-xs font-medium">University of Engineering • Senior</span>
+</div>
+</div>
+<!-- Call Controls Overlay -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20">
+<button class="w-12 h-12 rounded-full glass-panel flex items-center justify-center text-white hover:bg-primary transition-all">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button class="w-12 h-12 rounded-full glass-panel flex items-center justify-center text-white hover:bg-primary transition-all">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="w-12 h-12 rounded-full glass-panel flex items-center justify-center text-white hover:bg-primary transition-all">
+<span class="material-symbols-outlined">present_to_all</span>
+</button>
+<button class="px-6 h-12 rounded-full bg-error text-white font-headline font-bold flex items-center gap-2 shadow-lg hover:bg-error-dim transition-all">
+<span class="material-symbols-outlined">call_end</span>
+            End Interview
+          </button>
+</div>
+</div>
+<!-- Shared Code/Problem Card -->
+<div class="h-64 bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/10 flex flex-col">
+<div class="px-5 py-3 border-b border-outline-variant/10 flex justify-between items-center bg-surface-container-low/50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">code</span>
+<span class="text-sm font-bold font-headline text-on-surface">Problem: Fibonacci Sequence Optimization</span>
+</div>
+<span class="bg-tertiary-container/20 text-on-tertiary-container text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider">Shared</span>
+</div>
+<div class="p-5 flex-1 font-mono text-sm overflow-y-auto custom-scrollbar bg-[#1e293b] text-slate-300">
+<div class="flex gap-4">
+<span class="text-slate-600 select-none">1<br/>2<br/>3<br/>4<br/>5</span>
+<code>
+<span class="text-primary-container">def</span> <span class="text-tertiary-fixed">fibonacci</span>(n):<br/>
+                  <span class="text-slate-500"># Implement an O(n) solution using DP</span><br/>
+                  dp = [0] * (n + 1)<br/>
+                  dp[1] = 1<br/>
+                  <span class="text-primary-container">for</span> i <span class="text-primary-container">in</span> <span class="text-tertiary-fixed">range</span>(2, n + 1):
+            </code>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Whiteboard & Intelligence -->
+<div class="w-[480px] flex flex-col gap-6">
+<!-- Collaborative Whiteboard -->
+<div class="flex-1 bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/10 flex flex-col overflow-hidden">
+<div class="px-5 py-3 flex justify-between items-center bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-weight="fill">grid_view</span>
+<span class="text-sm font-bold font-headline text-on-surface">Whiteboard Space</span>
+</div>
+<div class="flex items-center gap-1 bg-white rounded-lg p-1 shadow-sm border border-outline-variant/20">
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-lg">edit</span></button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-lg">square</span></button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-lg">circle</span></button>
+<button class="p-1.5 rounded bg-primary-container/20 text-primary"><span class="material-symbols-outlined text-lg">title</span></button>
+<div class="w-px h-4 bg-outline-variant/30 mx-1"></div>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-lg">delete</span></button>
+</div>
+</div>
+<div class="flex-1 bg-white relative">
+<div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#4a40e0 0.5px, transparent 0.5px); background-size: 20px 20px;"></div>
+<div class="relative p-10">
+<!-- Mock Content -->
+<div class="border-2 border-primary-container/40 p-4 rounded-lg bg-primary-container/5 inline-block rotate-[-2deg] mb-8">
+<p class="font-headline font-bold text-primary">System Architecture v1</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-24 h-24 rounded border-2 border-dashed border-outline-variant flex items-center justify-center text-[10px] text-outline">User DB</div>
+<span class="material-symbols-outlined text-outline">arrow_forward</span>
+<div class="w-24 h-24 rounded bg-surface-container flex items-center justify-center text-[10px] text-on-surface font-bold text-center">API<br/>Gateway</div>
+</div>
+<!-- Cursor indicators -->
+<div class="absolute top-1/2 left-1/3 flex flex-col items-start gap-1">
+<span class="material-symbols-outlined text-primary -scale-x-100 rotate-12">navigation</span>
+<span class="bg-primary text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">ALEX</span>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Live Notes & Insights -->
+<div class="h-[320px] bg-surface-container-high/40 rounded-xl border border-primary/10 flex flex-col">
+<div class="px-5 py-4 flex items-center justify-between border-b border-primary/10">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-base">psychology</span>
+</div>
+<div>
+<h3 class="text-xs font-bold font-headline leading-tight">COGNITIVE INSIGHTS</h3>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Real-time Analysis</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-tertiary-container/30 border border-tertiary-container/50">
+<span class="w-1.5 h-1.5 bg-tertiary rounded-full animate-pulse"></span>
+<span class="text-[9px] font-bold text-on-tertiary-container">LISTENING</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+<!-- Transcription Snippet -->
+<div class="flex gap-3">
+<span class="text-[10px] text-outline font-mono mt-1">14:22</span>
+<p class="text-xs leading-relaxed text-on-surface">
+              "...I would typically use a <span class="bg-primary-fixed/30 px-1 rounded text-on-primary-fixed-variant font-bold">Dynamic Programming</span> approach to avoid redundant calculations in the recursion tree..."
+            </p>
+</div>
+<div class="flex gap-3">
+<span class="text-[10px] text-outline font-mono mt-1">14:25</span>
+<p class="text-xs leading-relaxed text-on-surface">
+              "To optimize space, we only need the last two values, reducing complexity from <span class="bg-primary-fixed/30 px-1 rounded text-on-primary-fixed-variant font-bold">O(n)</span> to <span class="bg-primary-fixed/30 px-1 rounded text-on-primary-fixed-variant font-bold">O(1)</span>."
+            </p>
+</div>
+<!-- Match Insight Card -->
+<div class="bg-white/60 p-3 rounded-lg border-l-4 border-primary shadow-sm flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-lg" data-weight="fill">auto_awesome</span>
+<div>
+<p class="text-[11px] font-bold text-on-surface mb-0.5">High Performance Signal</p>
+<p class="text-[10px] text-on-surface-variant leading-snug">Candidate demonstrated advanced algorithmic thinking regarding space-time trade-offs.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Info / Context -->
+<footer class="h-10 bg-surface-container px-8 flex items-center justify-between border-t border-outline-variant/10 text-[10px] font-medium text-on-secondary-fixed-variant">
+<div class="flex gap-6">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-sm">schedule</span> Session Duration: 24m 12s</span>
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-sm">signal_cellular_4_bar</span> Connectivity: Excellent</span>
+</div>
+<div class="flex gap-4">
+<span class="px-2 py-0.5 bg-white rounded shadow-sm border border-outline-variant/20">Ref: REQ-992-UX</span>
+<span class="px-2 py-0.5 bg-white rounded shadow-sm border border-outline-variant/20">Confidential Cloud Recorded</span>
+</div>
+</footer>
+</body></html>

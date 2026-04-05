@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  starter
+  pro
+  enterprise
+}
+
+enum Role {
+  admin
+  recruiter
+  viewer
+}
+
+enum CandidateStatus {
+  invited
+  scheduled
+  completed
+  no_show
+}
+
+enum InterviewStatus {
+  live
+  completed
+  failed
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  logoUrl   String?
+  plan      Plan     @default(starter)
+  createdAt DateTime @default(now())
+
+  users         CompanyUser[]
+  templates     InterviewTemplate[]
+  candidates    Candidate[]
+
+  @@map("companies")
+}
+
+model CompanyUser {
+  id        String   @id @default(cuid())
+  companyId String
+  name      String
+  email     String   @unique
+  role      Role     @default(recruiter)
+  password  String
+  createdAt DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("company_users")
+}
+
+model InterviewTemplate {
+  id                String   @id @default(cuid())
+  companyId         String
+  name              String
+  roleTitle         String
+  description       String?
+  systemPrompt      String?
+  introScript       String?
+  questionFlow      Json?
+  evaluationCriteria Json?
+  createdAt         DateTime @default(now())
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidates Candidate[]
+
+  @@map("interview_templates")
+}
+
+model Candidate {
+  id             String   @id @default(cuid())
+  companyId      String
+  name           String
+  email          String
+  phone          String?
+  cvUrl          String?
+  roleApplied    String
+  templateId     String
+  scheduledAt    DateTime?
+  authCode       String   @unique
+  magicLinkToken String?
+  status         CandidateStatus @default(invited)
+  createdAt      DateTime @default(now())
+
+  company  Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  template InterviewTemplate  @relation(fields: [templateId], references: [id])
+  sessions InterviewSession[]
+
+  @@map("candidates")
+}
+
+model InterviewSession {
+  id            String   @id @default(cuid())
+  candidateId   String
+  startedAt     DateTime?
+  endedAt       DateTime?
+  transcript    Json?
+  aiEvaluation  Json?
+  recordingUrl  String?
+  status        InterviewStatus @default(live)
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("interview_sessions")
+}

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-secondary-fixed: #d8e3fb;
+  --color-on-secondary: #eff2ff;
+  --color-primary-fixed-dim: #8885ff;
+  --color-on-primary: #f4f1ff;
+  --color-error-dim: #a70138;
+  --color-inverse-on-surface: #8e9eb7;
+  --color-tertiary-fixed: #53ddfc;
+  --color-error: #b41340;
+  --color-secondary-fixed-dim: #cad5ed;
+  --color-on-secondary-container: #475266;
+  --color-primary: #4a40e0;
+  --color-tertiary: #006576;
+  --color-on-surface-variant: #4d5d73;
+  --color-outline: #68788f;
+  --color-outline-variant: #9eaec7;
+  --color-on-primary-fixed-variant: #1a0099;
+  --color-on-tertiary: #def7ff;
+  --color-secondary-dim: #455064;
+  --color-surface-container-high: #d2e4ff;
+  --color-on-surface: #203044;
+  --color-on-error: #ffefef;
+  --color-on-tertiary-fixed: #003640;
+  --color-on-primary-fixed: #000000;
+  --color-tertiary-fixed-dim: #40ceed;
+  --color-tertiary-dim: #005867;
+  --color-surface: #f4f6ff;
+  --color-on-background: #203044;
+  --color-secondary: #515c70;
+  --color-surface-container-low: #eaf1ff;
+  --color-primary-fixed: #9795ff;
+  --color-inverse-primary: #8582ff;
+  --color-surface-tint: #4a40e0;
+  --color-surface-dim: #bdd6fc;
+  --color-primary-container: #9795ff;
+  --color-surface-container: #dce9ff;
+  --color-on-error-container: #510017;
+  --color-on-primary-container: #14007e;
+  --color-surface-variant: #c9deff;
+  --color-on-secondary-fixed: #354053;
+  --color-primary-dim: #3d30d4;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-bright: #f4f6ff;
+  --color-inverse-surface: #000f21;
+  --color-on-secondary-fixed-variant: #515c70;
+  --color-on-tertiary-fixed-variant: #005564;
+  --color-on-tertiary-container: #004b58;
+  --color-background: #f4f6ff;
+  --color-surface-container-highest: #c9deff;
+  --color-tertiary-container: #53ddfc;
+  --color-secondary-container: #d8e3fb;
+  --color-error-container: #f74b6d;
+
+  --font-headline: var(--font-manrope);
+  --font-body: var(--font-inter);
+  --font-label: var(--font-inter);
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+.glass-card {
+  background: rgba(201, 222, 255, 0.6);
+  backdrop-filter: blur(20px);
+}
+.asymmetric-hero {
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
