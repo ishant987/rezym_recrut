@@ -5,8 +5,8 @@ import uuid
 from starlette.websockets import WebSocketDisconnect
 
 from dotenv import load_dotenv
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import create_ws_data_packet
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import create_ws_data_packet
 
 logger = configure_logger(__name__)
 load_dotenv()

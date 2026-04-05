@@ -3,24 +3,24 @@
   "entity": {
     "type": "organisation",
     "role": "maintainer",
-    "name": "Bolna",
-    "email": "hello@bolna.ai",
+    "name": "zypcaller",
+    "email": "hello@zypcaller.ai",
     "phone": "",
     "description": "Full stack tools for building voice agents",
     "webpageUrl": {
-      "url": "https://github.com/bolna-ai/bolna"
+      "url": "https://github.com/zypcaller-ai/zypcaller"
     }
   },
   "projects": [
     {
-      "guid": "bolna",
-      "name": "bolna",
+      "guid": "zypcaller",
+      "name": "zypcaller",
       "description": "Full stack tools for building voice agents",
       "webpageUrl": {
-        "url": "https://github.com/bolna-ai/bolna"
+        "url": "https://github.com/zypcaller-ai/zypcaller"
       },
       "repositoryUrl": {
-        "url": "https://github.com/bolna-ai/bolna"
+        "url": "https://github.com/zypcaller-ai/zypcaller"
       },
       "licenses": [
         "MIT License"

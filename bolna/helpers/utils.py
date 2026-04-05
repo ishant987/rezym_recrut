@@ -22,9 +22,9 @@ from enum import Enum
 from dotenv import load_dotenv
 from pydantic import create_model
 from .logger_config import configure_logger
-from bolna.constants import PREPROCESS_DIR, PRE_FUNCTION_CALL_MESSAGE, TRANSFERING_CALL_FILLER
-from bolna.enums import LogComponent, LogDirection, UsageSource
-from bolna.prompts import DATE_PROMPT
+from zypcaller.constants import PREPROCESS_DIR, PRE_FUNCTION_CALL_MESSAGE, TRANSFERING_CALL_FILLER
+from zypcaller.enums import LogComponent, LogDirection, UsageSource
+from zypcaller.prompts import DATE_PROMPT
 from pydub import AudioSegment
 import audioop
 

@@ -14,25 +14,25 @@ import websockets
 
 import aiohttp
 
-from bolna.constants import (ACCIDENTAL_INTERRUPTION_PHRASES, DEFAULT_USER_ONLINE_MESSAGE,
+from zypcaller.constants import (ACCIDENTAL_INTERRUPTION_PHRASES, DEFAULT_USER_ONLINE_MESSAGE,
     DEFAULT_USER_ONLINE_MESSAGE_TRIGGER_DURATION, FILLER_DICT, DEFAULT_LANGUAGE_CODE,
     DEFAULT_TIMEZONE, LANGUAGE_NAMES, LLM_DEFAULT_CONFIGS, SWITCH_LANGUAGE_TOOL_DEFINITION)
-from bolna.helpers.function_calling_helpers import trigger_api, computed_api_response
-from bolna.helpers.conversation_history import ConversationHistory
+from zypcaller.helpers.function_calling_helpers import trigger_api, computed_api_response
+from zypcaller.helpers.conversation_history import ConversationHistory
 from .base_manager import BaseManager
 from .interruption_manager import InterruptionManager
-from bolna.agent_types import *
-from bolna.providers import *
-from bolna.enums import TelephonyProvider, LogComponent, LogDirection, HangupReason
-from bolna.exceptions import BolnaComponentError, LLMError, SynthesizerError, TranscriberError
-from bolna.prompts import *
-from bolna.helpers.language_detector import LanguageDetector
-from bolna.transcriber.transcriber_pool import TranscriberPool
-from bolna.synthesizer.synthesizer_pool import SynthesizerPool
-from bolna.helpers.utils import structure_system_prompt, compute_function_pre_call_message, select_message_by_language, get_date_time_from_timezone, calculate_audio_duration, create_ws_data_packet, get_file_names_in_directory, get_raw_audio_bytes, is_valid_md5, \
+from zypcaller.agent_types import *
+from zypcaller.providers import *
+from zypcaller.enums import TelephonyProvider, LogComponent, LogDirection, HangupReason
+from zypcaller.exceptions import zypcallerComponentError, LLMError, SynthesizerError, TranscriberError
+from zypcaller.prompts import *
+from zypcaller.helpers.language_detector import LanguageDetector
+from zypcaller.transcriber.transcriber_pool import TranscriberPool
+from zypcaller.synthesizer.synthesizer_pool import SynthesizerPool
+from zypcaller.helpers.utils import structure_system_prompt, compute_function_pre_call_message, select_message_by_language, get_date_time_from_timezone, calculate_audio_duration, create_ws_data_packet, get_file_names_in_directory, get_raw_audio_bytes, is_valid_md5, \
     get_required_input_types, format_messages, get_prompt_responses, resample, save_audio_file_to_s3, update_prompt_with_context, get_md5_hash, clean_json_string, wav_bytes_to_pcm, convert_to_request_log, yield_chunks_from_memory, process_task_cancellation, pcm_to_ulaw, \
     format_error_message, enrich_context_with_time_variables
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 from ..helpers.mark_event_meta_data import MarkEventMetaData
 from ..helpers.observable_variable import ObservableVariable
 from .models import ComponentLatencies
@@ -1387,7 +1387,7 @@ class TaskManager(BaseManager):
             start_time = time.time()
             try:
                 json_data = await self.tools["llm_agent"].generate(self.history)
-            except BolnaComponentError:
+            except zypcallerComponentError:
                 raise
             except Exception as e:
                 raise LLMError(
@@ -1991,7 +1991,7 @@ class TaskManager(BaseManager):
                         self.conversation_history.sync_interim(messages)
 
                     await self._handle_llm_output(next_step, text_chunk, should_bypass_synth, meta_info)
-        except BolnaComponentError:
+        except zypcallerComponentError:
             raise
         except Exception as e:
             # CSV error logging is handled by the top-level handler in run()
@@ -2130,7 +2130,7 @@ class TaskManager(BaseManager):
             else:
                 logger.error("unsupported task type: {}".format(self.task_config["task_type"]))
             self.llm_task = None
-        except BolnaComponentError as e:
+        except zypcallerComponentError as e:
             self.response_in_pipeline = False
             await self._end_call_on_component_error(e, HangupReason.LLM_ERROR)
             raise
@@ -2235,7 +2235,7 @@ class TaskManager(BaseManager):
 
         # Log to CSV if not already done
         if self.run_id and not self._error_logged:
-            if isinstance(error, BolnaComponentError):
+            if isinstance(error, zypcallerComponentError):
                 error_msg = format_error_message(error.component, error.provider or error.model or "-", str(error))
                 model = error.model or error.provider or "-"
             else:
@@ -3096,10 +3096,10 @@ class TaskManager(BaseManager):
                 except asyncio.CancelledError:
                     pass
                 except Exception as e:
-                    if not isinstance(e, BolnaComponentError):
+                    if not isinstance(e, zypcallerComponentError):
                         logger.error(f"Error: {e}")
                     if self.run_id and not self._error_logged:
-                        if isinstance(e, BolnaComponentError):
+                        if isinstance(e, zypcallerComponentError):
                             error_msg = format_error_message(e.component, e.provider or e.model or "-", str(e))
                             model = e.model or "-"
                         else:
@@ -3127,7 +3127,7 @@ class TaskManager(BaseManager):
                     if task and task.done() and not task.cancelled():
                         exc = task.exception()
                         if exc is not None:
-                            raise exc if isinstance(exc, BolnaComponentError) else cls(str(exc), provider=provider)
+                            raise exc if isinstance(exc, zypcallerComponentError) else cls(str(exc), provider=provider)
 
                 if self.generate_precise_transcript:
                     has_pending_marks = len(self.mark_event_meta_data.mark_event_meta_data) > 0
@@ -3144,7 +3144,7 @@ class TaskManager(BaseManager):
                         await self._process_followup_task()
                     else:
                         await self._run_llm_task(self.input_parameters)
-                except BolnaComponentError:
+                except zypcallerComponentError:
                     raise
                 except Exception as e:
                     raise
@@ -3158,7 +3158,7 @@ class TaskManager(BaseManager):
         except Exception as e:
             # Cancel all tasks on error
             error_message = str(e)
-            if not isinstance(e, BolnaComponentError):
+            if not isinstance(e, zypcallerComponentError):
                 logger.error(f"Exception in task manager run: {error_message}")
 
             # Log call-breaking exception to CSV trace with component attribution (skip if already logged)
@@ -3167,7 +3167,7 @@ class TaskManager(BaseManager):
                     'request_id': self.task_id,
                     'sequence_id': None
                 }
-                if isinstance(e, BolnaComponentError):
+                if isinstance(e, zypcallerComponentError):
                     error_msg = format_error_message(e.component, e.provider or e.model or "-", error_message)
                     model = e.model or "-"
                 else:

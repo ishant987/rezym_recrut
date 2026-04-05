@@ -11,10 +11,10 @@ import os
 import traceback
 from collections import deque
 
-from bolna.memory.cache.inmemory_scalar_cache import InmemoryScalarCache
+from zypcaller.memory.cache.inmemory_scalar_cache import InmemoryScalarCache
 from .base_synthesizer import BaseSynthesizer
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import convert_audio_to_wav, create_ws_data_packet, resample
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import convert_audio_to_wav, create_ws_data_packet, resample
 
 logger = configure_logger(__name__)
 

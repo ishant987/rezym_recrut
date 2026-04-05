@@ -6,17 +6,17 @@ from openai import OpenAI
 from dotenv import load_dotenv
 import json
 
-from bolna.models import *
-from bolna.agent_types.base_agent import BaseAgent
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.rag_service_client import RAGServiceClientSingleton
-from bolna.helpers.utils import now_ms, format_messages, update_prompt_with_context, enrich_context_with_time_variables, DictWithMissing
-from bolna.helpers.expression_evaluator import evaluate_edge_expression
-from bolna.enums import EdgeConditionType
-from bolna.llms.types import LLMStreamChunk, LatencyData
-from bolna.llms import OpenAiLLM
-from bolna.providers import SUPPORTED_LLM_PROVIDERS
-from bolna.prompts import VOICEMAIL_DETECTION_PROMPT
+from zypcaller.models import *
+from zypcaller.agent_types.base_agent import BaseAgent
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.rag_service_client import RAGServiceClientSingleton
+from zypcaller.helpers.utils import now_ms, format_messages, update_prompt_with_context, enrich_context_with_time_variables, DictWithMissing
+from zypcaller.helpers.expression_evaluator import evaluate_edge_expression
+from zypcaller.enums import EdgeConditionType
+from zypcaller.llms.types import LLMStreamChunk, LatencyData
+from zypcaller.llms import OpenAiLLM
+from zypcaller.providers import SUPPORTED_LLM_PROVIDERS
+from zypcaller.prompts import VOICEMAIL_DETECTION_PROMPT
 
 from typing import List, Tuple, AsyncGenerator, Optional, Dict, Any
 

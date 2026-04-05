@@ -1,6 +1,6 @@
 import time
 from typing import Set, Tuple
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 

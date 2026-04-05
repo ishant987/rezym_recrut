@@ -1,6 +1,6 @@
 import json
-from bolna.helpers.utils import convert_to_request_log, compute_function_pre_call_message
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import convert_to_request_log, compute_function_pre_call_message
+from zypcaller.helpers.logger_config import configure_logger
 from .types import FunctionCallPayload
 
 logger = configure_logger(__name__)

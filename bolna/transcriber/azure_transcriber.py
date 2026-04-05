@@ -7,8 +7,8 @@ from azure.cognitiveservices.speech import AudioStreamWaveFormat, AudioStreamCon
 from dotenv import load_dotenv
 from .base_transcriber import BaseTranscriber
 import azure.cognitiveservices.speech as speechsdk
-from bolna.helpers.utils import create_ws_data_packet, timestamp_ms
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import create_ws_data_packet, timestamp_ms
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 load_dotenv()

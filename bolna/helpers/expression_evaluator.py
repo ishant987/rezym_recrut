@@ -7,7 +7,7 @@ context_data for instant routing decisions.
 import operator as op
 from typing import Any
 
-from bolna.enums import ExpressionOperator, ExpressionLogic, EdgeConditionType
+from zypcaller.enums import ExpressionOperator, ExpressionLogic, EdgeConditionType
 
 _MISSING = object()
 

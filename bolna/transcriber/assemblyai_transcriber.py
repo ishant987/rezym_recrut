@@ -12,8 +12,8 @@ from websockets.asyncio.client import ClientConnection
 from websockets.exceptions import ConnectionClosedError, InvalidHandshake
 
 from .base_transcriber import BaseTranscriber
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import create_ws_data_packet, timestamp_ms
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import create_ws_data_packet, timestamp_ms
 
 logger = configure_logger(__name__)
 load_dotenv()

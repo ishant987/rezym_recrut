@@ -1,6 +1,6 @@
-from bolna.input_handlers.telephony import TelephonyInputHandler
+from zypcaller.input_handlers.telephony import TelephonyInputHandler
 from dotenv import load_dotenv
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 load_dotenv()

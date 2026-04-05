@@ -1,7 +1,7 @@
 import io
 import wave
 from pydub import AudioSegment
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 import asyncio
 import re
 

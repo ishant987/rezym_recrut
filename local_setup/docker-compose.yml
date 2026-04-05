@@ -2,12 +2,12 @@ version: '3'
 
 services:
 
-  # main bolna service
-  bolna-app:
+  # main zypcaller service
+  zypcaller-app:
     build:
-      context: .
-      dockerfile: dockerfiles/bolna_server.Dockerfile
-    image: bolna-app:latest  # This will tag the built image
+      context: ..
+      dockerfile: local_setup/dockerfiles/zypcalling_server.Dockerfile
+    image: zypcaller-app:latest  # This will tag the built image
     ports:
       - "5001:5001"
     depends_on:
@@ -40,30 +40,16 @@ services:
       - 4040:4040
 
   ### Telephony servers ###
-  twilio-app:
+  vobiz-app:
     build:
-      context: .
-      dockerfile: dockerfiles/twilio_server.Dockerfile
-    image: twilio-app:latest  # This will tag the built image
+      context: ..
+      dockerfile: local_setup/dockerfiles/vobiz_server.Dockerfile
+    image: vobiz-app:latest
     ports:
       - "8001:8001"
     depends_on:
       - redis
       - ngrok
-      - bolna-app
-    env_file:
-      - .env
-
-  plivo-app:
-    build:
-      context: .
-      dockerfile: dockerfiles/plivo_server.Dockerfile
-    image: plivo-app:latest  # This will tag the built image
-    ports:
-      - "8002:8002"
-    depends_on:
-      - redis
-      - ngrok
-      - bolna-app
+      - zypcaller-app
     env_file:
       - .env

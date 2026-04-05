@@ -18,8 +18,8 @@ from scipy.signal import resample_poly
 from typing import Optional
 
 from .base_transcriber import BaseTranscriber
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import create_ws_data_packet
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import create_ws_data_packet
 
 load_dotenv()
 logger = configure_logger(__name__)

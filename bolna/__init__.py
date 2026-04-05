@@ -1,7 +1,7 @@
 __version__ = "0.10.1"
 
 import os 
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 logger = configure_logger(__name__)
 
 

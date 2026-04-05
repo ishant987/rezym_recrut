@@ -6,9 +6,9 @@ Ref: https://docs.asterisk.org/Configuration/Channel-Drivers/WebSocket/
 import asyncio
 import json
 import traceback
-from bolna.input_handlers.telephony import TelephonyInputHandler
-from bolna.helpers.utils import create_ws_data_packet
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.input_handlers.telephony import TelephonyInputHandler
+from zypcaller.helpers.utils import create_ws_data_packet
+from zypcaller.helpers.logger_config import configure_logger
 from starlette.websockets import WebSocketDisconnect
 from dotenv import load_dotenv
 

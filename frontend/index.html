@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZypCaller Live</title>
+    <script src="https://unpkg.com/livekit-client@2/dist/livekit-client.umd.js"></script>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500;700&display=swap");
+
+        :root {
+            --bg: #f6efe3;
+            --bg-glow: rgba(224, 111, 58, 0.18);
+            --card: rgba(255, 251, 245, 0.88);
+            --card-strong: #fffaf2;
+            --ink: #1f1a17;
+            --muted: #72675d;
+            --line: rgba(31, 26, 23, 0.08);
+            --accent: #e06f3a;
+            --accent-strong: #bd4e1e;
+            --accent-soft: #ffd9c6;
+            --success: #2f855a;
+            --danger: #b83232;
+            --shadow: 0 28px 70px rgba(78, 46, 27, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "DM Sans", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, var(--bg-glow), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(60, 145, 230, 0.12), transparent 24%),
+                linear-gradient(160deg, #f7f1e6 0%, #f2e5d4 48%, #efe0cb 100%);
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: auto;
+            border-radius: 999px;
+            pointer-events: none;
+            filter: blur(14px);
+            opacity: 0.55;
+        }
+
+        body::before {
+            width: 240px;
+            height: 240px;
+            top: 7vh;
+            right: -60px;
+            background: rgba(255, 191, 128, 0.36);
+        }
+
+        body::after {
+            width: 300px;
+            height: 300px;
+            left: -120px;
+            bottom: -80px;
+            background: rgba(90, 170, 255, 0.18);
+        }
+
+        .shell {
+            width: min(1180px, calc(100vw - 32px));
+            margin: 24px auto;
+            display: grid;
+            gap: 20px;
+            animation: rise 500ms ease;
+        }
+
+        .hero {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 30px 32px;
+            background: linear-gradient(135deg, rgba(255, 250, 242, 0.78), rgba(255, 243, 231, 0.92));
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .eyebrow,
+        .pill,
+        .stat-label,
+        .meta-label {
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: clamp(2.4rem, 5vw, 4.6rem);
+            line-height: 0.95;
+            max-width: 8ch;
+        }
+
+        .hero-copy p {
+            margin-top: 14px;
+            max-width: 42rem;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .pill {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(31, 26, 23, 0.08);
+            background: rgba(255, 255, 255, 0.58);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(255, 250, 242, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(16px);
+        }
+
+        .stage {
+            padding: 22px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .stage-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+            gap: 18px;
+        }
+
+        .video-card,
+        .agent-card {
+            position: relative;
+            min-height: 380px;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #1f1f1f;
+        }
+
+        .video-card {
+            background:
+                linear-gradient(180deg, rgba(26, 26, 26, 0.08), rgba(26, 26, 26, 0.6)),
+                linear-gradient(145deg, #2f2a24, #13110f);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scaleX(-1);
+            background: #181512;
+        }
+
+        .video-overlay,
+        .agent-overlay {
+            position: absolute;
+            inset: 0;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.6));
+        }
+
+        .corner-label {
+            align-self: flex-start;
+            padding: 9px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .video-empty {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 1rem;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .meter {
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 44px;
+        }
+
+        .meter span {
+            width: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.82);
+            height: 12px;
+            transform-origin: bottom;
+            transition: height 120ms ease;
+        }
+
+        .agent-card {
+            background:
+                radial-gradient(circle at top, rgba(255, 185, 143, 0.42), transparent 32%),
+                linear-gradient(160deg, #2e1910 0%, #6b2f17 50%, #251815 100%);
+            color: #fff6f0;
+        }
+
+        .agent-center {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            gap: 18px;
+        }
+
+        .orb {
+            width: min(180px, 46vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.18) 18%, transparent 38%),
+                radial-gradient(circle at 65% 70%, rgba(255, 212, 166, 0.64), transparent 48%),
+                linear-gradient(135deg, #ffd09e, #ff8a4c 48%, #d35220 100%);
+            box-shadow:
+                0 0 0 10px rgba(255, 255, 255, 0.08),
+                0 24px 64px rgba(0, 0, 0, 0.28);
+            animation: breathe 3.4s ease-in-out infinite;
+        }
+
+        .orb.listening {
+            animation-duration: 3.8s;
+        }
+
+        .orb.thinking {
+            animation-duration: 1.8s;
+            filter: saturate(1.08) brightness(1.04);
+        }
+
+        .orb.speaking {
+            animation-duration: 0.95s;
+            box-shadow:
+                0 0 0 14px rgba(255, 229, 205, 0.14),
+                0 0 70px rgba(255, 175, 132, 0.55);
+        }
+
+        .agent-name {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+        }
+
+        .agent-state {
+            color: rgba(255, 246, 240, 0.82);
+            line-height: 1.5;
+            max-width: 20rem;
+            margin: 0 auto;
+        }
+
+        .status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: var(--card-strong);
+            border: 1px solid var(--line);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--muted);
+            box-shadow: 0 0 0 0 rgba(114, 103, 93, 0.25);
+        }
+
+        .status-dot.connecting {
+            background: #d69d17;
+            box-shadow: 0 0 0 8px rgba(214, 157, 23, 0.12);
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 0 8px rgba(47, 133, 90, 0.13);
+        }
+
+        .status-dot.error {
+            background: var(--danger);
+            box-shadow: 0 0 0 8px rgba(184, 50, 50, 0.12);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        button,
+        select {
+            font: inherit;
+        }
+
+        .call-button {
+            border: 0;
+            border-radius: 18px;
+            padding: 15px 22px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            box-shadow: 0 18px 35px rgba(224, 111, 58, 0.28);
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+        }
+
+        .call-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 22px 42px rgba(224, 111, 58, 0.32);
+        }
+
+        .call-button.hangup {
+            background: linear-gradient(135deg, #bd4e1e, #8d2617);
+            box-shadow: 0 18px 35px rgba(141, 38, 23, 0.28);
+        }
+
+        .call-button:disabled,
+        .secondary-button:disabled,
+        select:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .secondary-button,
+        select {
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.58);
+            color: var(--ink);
+            padding: 13px 16px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--line);
+        }
+
+        .stat-value {
+            margin-top: 10px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .transcript-panel {
+            padding: 22px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .transcript-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .transcript-header h2 {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 1.35rem;
+        }
+
+        .transcript-header p {
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .live-caption {
+            min-height: 78px;
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.72), rgba(255, 240, 231, 0.9));
+            border: 1px solid rgba(224, 111, 58, 0.18);
+        }
+
+        .caption-speaker {
+            color: var(--accent-strong);
+            font-weight: 700;
+            font-size: 0.86rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .caption-text {
+            margin-top: 10px;
+            line-height: 1.6;
+            color: var(--ink);
+        }
+
+        .transcript-list {
+            display: grid;
+            gap: 12px;
+            max-height: 520px;
+            overflow: auto;
+            padding-right: 4px;
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--line);
+        }
+
+        .message.agent {
+            background: linear-gradient(135deg, rgba(255, 230, 214, 0.9), rgba(255, 246, 240, 0.96));
+        }
+
+        .message.user {
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .message-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .message-text {
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .message-time {
+            margin-top: 10px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .empty-state {
+            padding: 22px;
+            border-radius: 22px;
+            border: 1px dashed rgba(31, 26, 23, 0.14);
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .footer-note {
+            padding: 0 6px 18px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes breathe {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        @media (max-width: 980px) {
+            .hero,
+            .main-grid,
+            .stage-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-meta {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .shell {
+                width: min(100vw - 20px, 1180px);
+                margin: 10px auto 16px;
+            }
+
+            .hero,
+            .panel,
+            .transcript-panel,
+            .stage {
+                border-radius: 22px;
+            }
+
+            .hero {
+                padding: 22px;
+            }
+
+            .stage,
+            .transcript-panel {
+                padding: 18px;
+            }
+
+            .video-card,
+            .agent-card {
+                min-height: 300px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                width: 100%;
+            }
+
+            .call-button,
+            .secondary-button,
+            select {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <div class="hero-copy">
+                <div class="eyebrow">Realtime Voice Session</div>
+                <h1>ZypCaller Live Room</h1>
+                <p>
+                    Start a browser call, let the agent join automatically, and follow the conversation with live
+                    captions from both sides. This flow is optimized for quick testing and demo calls.
+                </p>
+            </div>
+            <div class="hero-meta">
+                <div class="pill">LiveKit room transport</div>
+                <div class="pill">OpenAI-powered agent</div>
+                <div class="pill">Browser mic + camera</div>
+            </div>
+        </section>
+
+        <section class="main-grid">
+            <div class="panel stage">
+                <div class="stage-grid">
+                    <article class="video-card">
+                        <video id="local-video" autoplay muted playsinline></video>
+                        <div class="video-empty" id="video-empty">Camera preview appears here once your session starts.</div>
+                        <div class="video-overlay">
+                            <div class="corner-label">You</div>
+                            <div class="meter" id="local-meter" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="agent-card">
+                        <div class="agent-overlay">
+                            <div class="corner-label">AI Assistant</div>
+                            <div class="agent-center">
+                                <div class="orb listening" id="agent-orb"></div>
+                                <div>
+                                    <div class="agent-name">ZypCaller Agent</div>
+                                    <p class="agent-state" id="agent-state">
+                                        Ready to join. Once connected, the agent will greet you and respond in real time.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="meter" id="agent-meter" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-chip">
+                        <span class="status-dot" id="status-dot"></span>
+                        <div>
+                            <div class="meta-label">Connection</div>
+                            <div id="status-text">Ready to connect</div>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <select id="language-select" aria-label="Preferred language">
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                        </select>
+                        <button class="secondary-button" id="mute-btn" disabled>Mute</button>
+                        <button class="call-button" id="call-btn">Start call</button>
+                    </div>
+                </div>
+
+                <div class="details-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Room</div>
+                        <div class="stat-value" id="room-name">Not connected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Participant</div>
+                        <div class="stat-value" id="participant-name">Waiting</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Agent Presence</div>
+                        <div class="stat-value" id="agent-presence">Awaiting join</div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="panel transcript-panel">
+                <div class="transcript-header">
+                    <div>
+                        <h2>Conversation Feed</h2>
+                        <p>Final utterances stay in the timeline while in-progress captions appear above.</p>
+                    </div>
+                </div>
+
+                <div class="live-caption">
+                    <div class="caption-speaker" id="caption-speaker">Listening</div>
+                    <div class="caption-text" id="caption-text">Join a room to begin receiving live captions.</div>
+                </div>
+
+                <div class="transcript-list" id="transcript-list">
+                    <div class="empty-state" id="transcript-empty">
+                        Your call transcript will appear here once either side starts speaking.
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <div class="footer-note">
+            New calls use a unique room automatically so parallel test sessions do not collide.
+        </div>
+    </main>
+
+    <script>
+        const { Room, RoomEvent } = LivekitClient;
+
+        const state = {
+            room: null,
+            connected: false,
+            connecting: false,
+            muted: false,
+            currentRoomName: "",
+            participantName: "",
+            localStream: null,
+            localAudioContext: null,
+            localAnalyser: null,
+            remoteAudioElements: [],
+            meterFrame: null,
+            transcriptEntries: [],
+            finalizedSegmentIds: new Set(),
+            partialSegments: new Map(),
+            agentIdentity: "",
+            lastRemoteSpeechAt: 0,
+        };
+
+        const el = {
+            callBtn: document.getElementById("call-btn"),
+            muteBtn: document.getElementById("mute-btn"),
+            languageSelect: document.getElementById("language-select"),
+            localVideo: document.getElementById("local-video"),
+            videoEmpty: document.getElementById("video-empty"),
+            statusDot: document.getElementById("status-dot"),
+            statusText: document.getElementById("status-text"),
+            roomName: document.getElementById("room-name"),
+            participantName: document.getElementById("participant-name"),
+            agentPresence: document.getElementById("agent-presence"),
+            agentOrb: document.getElementById("agent-orb"),
+            agentState: document.getElementById("agent-state"),
+            localMeter: document.getElementById("local-meter"),
+            agentMeter: document.getElementById("agent-meter"),
+            captionSpeaker: document.getElementById("caption-speaker"),
+            captionText: document.getElementById("caption-text"),
+            transcriptList: document.getElementById("transcript-list"),
+            transcriptEmpty: document.getElementById("transcript-empty"),
+        };
+
+        const meterNodes = {
+            local: Array.from(el.localMeter.querySelectorAll("span")),
+            agent: Array.from(el.agentMeter.querySelectorAll("span")),
+        };
+
+        el.callBtn.addEventListener("click", async () => {
+            if (state.connected || state.connecting) {
+                await disconnectRoom();
+                return;
+            }
+            await connectRoom();
+        });
+
+        el.muteBtn.addEventListener("click", async () => {
+            if (!state.room) return;
+
+            state.muted = !state.muted;
+            await state.room.localParticipant.setMicrophoneEnabled(!state.muted);
+            el.muteBtn.textContent = state.muted ? "Unmute" : "Mute";
+            setStatus("connected", state.muted ? "Connected, microphone muted" : "Connected, microphone live");
+        });
+
+        function setStatus(mode, text) {
+            el.statusDot.className = "status-dot" + (mode ? ` ${mode}` : "");
+            el.statusText.textContent = text;
+        }
+
+        function setAgentMode(mode, text) {
+            el.agentOrb.className = `orb ${mode}`;
+            el.agentState.textContent = text;
+
+            if (mode === "speaking") {
+                animatePassiveMeter("agent", 0.9);
+            } else if (mode === "thinking") {
+                animatePassiveMeter("agent", 0.42);
+            } else {
+                animatePassiveMeter("agent", 0.22);
+            }
+        }
+
+        function updateCaption(label, text) {
+            el.captionSpeaker.textContent = label;
+            el.captionText.textContent = text;
+        }
+
+        function buildRoomName() {
+            return `zypcaller-${Math.random().toString(36).slice(2, 8)}-${Date.now().toString(36)}`;
+        }
+
+        function buildParticipantName() {
+            return `user-${Date.now().toString(36)}`;
+        }
+
+        async function connectRoom() {
+            try {
+                state.connecting = true;
+                el.callBtn.textContent = "Connecting...";
+                el.callBtn.disabled = true;
+                el.languageSelect.disabled = true;
+                setStatus("connecting", "Requesting access and preparing your room");
+                setAgentMode("thinking", "Bringing the agent into the room and waiting for your first turn.");
+
+                await setupLocalPreview();
+
+                state.currentRoomName = buildRoomName();
+                state.participantName = buildParticipantName();
+
+                const response = await fetch("/token", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        room_name: state.currentRoomName,
+                        participant_name: state.participantName,
+                        metadata: { preferred_language: el.languageSelect.value },
+                    }),
+                });
+
+                if (!response.ok) {
+                    const errorBody = await safeJson(response);
+                    throw new Error(errorBody?.detail || "Failed to get access token");
+                }
+
+                const { token, url, room } = await response.json();
+                state.currentRoomName = room;
+
+                const roomInstance = new Room({
+                    adaptiveStream: true,
+                    dynacast: true,
+                });
+
+                bindRoomEvents(roomInstance);
+                await roomInstance.connect(url, token);
+                await roomInstance.localParticipant.setMicrophoneEnabled(true);
+                await roomInstance.localParticipant.setCameraEnabled(true);
+
+                state.room = roomInstance;
+                state.connected = true;
+                state.connecting = false;
+                state.muted = false;
+
+                el.callBtn.disabled = false;
+                el.callBtn.textContent = "End call";
+                el.callBtn.classList.add("hangup");
+                el.muteBtn.disabled = false;
+                el.muteBtn.textContent = "Mute";
+                el.roomName.textContent = state.currentRoomName;
+                el.participantName.textContent = state.participantName;
+                setStatus("connected", "Connected. Speak naturally when you're ready.");
+                setAgentMode("listening", "Connected and listening for your next utterance.");
+                updateCaption("Listening", "Live captions will appear here as you and the agent speak.");
+                startMeterLoop();
+            } catch (error) {
+                console.error(error);
+                await disconnectRoom({ preserveTranscript: true });
+                setStatus("error", error.message || "Unable to connect");
+                setAgentMode("listening", "Connection failed. Check your credentials, media permissions, or agent server.");
+                updateCaption("Error", error.message || "Unable to connect");
+            } finally {
+                state.connecting = false;
+                el.callBtn.disabled = false;
+                el.languageSelect.disabled = state.connected;
+                if (!state.connected) {
+                    el.callBtn.textContent = "Start call";
+                    el.callBtn.classList.remove("hangup");
+                }
+            }
+        }
+
+        async function disconnectRoom(options = {}) {
+            const { preserveTranscript = false } = options;
+
+            const roomToClose = state.room;
+            state.room = null;
+
+            if (roomToClose) {
+                roomToClose.disconnect();
+            }
+
+            state.remoteAudioElements.forEach((audio) => audio.remove());
+            state.remoteAudioElements = [];
+            state.connected = false;
+            state.connecting = false;
+            state.agentIdentity = "";
+            state.lastRemoteSpeechAt = 0;
+
+            if (state.localStream) {
+                state.localStream.getTracks().forEach((track) => track.stop());
+                state.localStream = null;
+            }
+
+            if (state.localAudioContext) {
+                try {
+                    await state.localAudioContext.close();
+                } catch (error) {
+                    console.warn("Failed to close local audio context", error);
+                }
+                state.localAudioContext = null;
+                state.localAnalyser = null;
+            }
+
+            if (state.meterFrame) {
+                cancelAnimationFrame(state.meterFrame);
+                state.meterFrame = null;
+            }
+
+            resetMeter("local");
+            resetMeter("agent");
+            el.localVideo.srcObject = null;
+            el.videoEmpty.style.display = "grid";
+            el.agentPresence.textContent = "Awaiting join";
+            el.roomName.textContent = "Not connected";
+            el.participantName.textContent = "Waiting";
+            el.muteBtn.disabled = true;
+            el.muteBtn.textContent = "Mute";
+            el.callBtn.textContent = "Start call";
+            el.callBtn.classList.remove("hangup");
+            el.languageSelect.disabled = false;
+
+            if (!preserveTranscript) {
+                state.transcriptEntries = [];
+                state.finalizedSegmentIds.clear();
+                state.partialSegments.clear();
+                renderTranscript();
+                updateCaption("Listening", "Join a room to begin receiving live captions.");
+            }
+
+            setStatus("", "Ready to connect");
+            setAgentMode("listening", "Ready to join. Once connected, the agent will greet you and respond in real time.");
+        }
+
+        async function setupLocalPreview() {
+            if (state.localStream) return;
+
+            state.localStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                },
+                video: {
+                    facingMode: "user",
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                },
+            });
+
+            el.localVideo.srcObject = state.localStream;
+            el.videoEmpty.style.display = "none";
+
+            state.localAudioContext = new AudioContext();
+            const source = state.localAudioContext.createMediaStreamSource(state.localStream);
+            state.localAnalyser = state.localAudioContext.createAnalyser();
+            state.localAnalyser.fftSize = 64;
+            source.connect(state.localAnalyser);
+        }
+
+        function bindRoomEvents(roomInstance) {
+            roomInstance.on(RoomEvent.Connected, () => {
+                el.agentPresence.textContent = "Joining room";
+            });
+
+            roomInstance.on(RoomEvent.ParticipantConnected, (participant) => {
+                if (participant.identity !== state.participantName) {
+                    state.agentIdentity = participant.identity;
+                    el.agentPresence.textContent = `Joined as ${participant.identity}`;
+                    setAgentMode("thinking", "Agent joined the room and is preparing to respond.");
+                }
+            });
+
+            roomInstance.on(RoomEvent.ParticipantDisconnected, (participant) => {
+                if (participant.identity === state.agentIdentity) {
+                    el.agentPresence.textContent = "Agent disconnected";
+                    setAgentMode("thinking", "The agent left the room. Reconnect to start a new session.");
+                }
+            });
+
+            roomInstance.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+                if (track.kind === "audio") {
+                    const audio = track.attach();
+                    audio.autoplay = true;
+                    audio.style.display = "none";
+                    document.body.appendChild(audio);
+                    state.remoteAudioElements.push(audio);
+
+                    if (participant && participant.identity !== state.participantName) {
+                        state.agentIdentity = participant.identity;
+                        el.agentPresence.textContent = `Speaking as ${participant.identity}`;
+                    }
+                }
+            });
+
+            roomInstance.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+                const remoteSpeaker = speakers.find((speaker) => speaker.identity !== state.participantName);
+                if (remoteSpeaker) {
+                    state.lastRemoteSpeechAt = Date.now();
+                    setAgentMode("speaking", "The agent is speaking. You can interrupt naturally if needed.");
+                } else if (state.connected && Date.now() - state.lastRemoteSpeechAt > 400) {
+                    setAgentMode("listening", "Connected and listening for your next utterance.");
+                }
+            });
+
+            roomInstance.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
+                handleTranscriptionSegments(segments, participant);
+            });
+
+            roomInstance.on(RoomEvent.Disconnected, () => {
+                disconnectRoom({ preserveTranscript: true });
+                setStatus("", "Disconnected");
+            });
+
+            roomInstance.on(RoomEvent.MediaDevicesError, (error) => {
+                console.error("Media device error", error);
+                setStatus("error", error.message || "Media device error");
+            });
+        }
+
+        function handleTranscriptionSegments(segments, participant) {
+            if (!Array.isArray(segments) || !segments.length) return;
+
+            const speakerIdentity = participant?.identity || "";
+            const isUser = speakerIdentity === state.participantName || !speakerIdentity;
+            const role = isUser ? "user" : "agent";
+            const label = role === "user" ? "You" : "AI Assistant";
+
+            let latestPartial = "";
+
+            segments.forEach((segment) => {
+                if (!segment || !segment.text) return;
+
+                if (segment.final) {
+                    if (state.finalizedSegmentIds.has(segment.id)) return;
+                    state.finalizedSegmentIds.add(segment.id);
+                    state.partialSegments.delete(segment.id);
+                    state.transcriptEntries.push({
+                        id: segment.id,
+                        role,
+                        label,
+                        text: segment.text.trim(),
+                        timestamp: new Date(),
+                    });
+                } else {
+                    state.partialSegments.set(segment.id, { role, label, text: segment.text.trim() });
+                    latestPartial = segment.text.trim();
+                }
+            });
+
+            if (latestPartial) {
+                updateCaption(label, latestPartial);
+                if (role === "user") {
+                    setAgentMode("thinking", "Heard you. The agent is preparing a reply.");
+                } else {
+                    setAgentMode("speaking", "The agent is speaking. You can interrupt naturally if needed.");
+                }
+            } else {
+                const newestFinal = [...state.transcriptEntries].reverse().find((entry) => entry.role === role);
+                if (newestFinal) {
+                    updateCaption(label, newestFinal.text);
+                }
+                if (role === "user") {
+                    setAgentMode("thinking", "Heard you. The agent is preparing a reply.");
+                } else {
+                    setAgentMode("listening", "Connected and listening for your next utterance.");
+                }
+            }
+
+            state.transcriptEntries.sort((a, b) => a.timestamp - b.timestamp);
+            renderTranscript();
+        }
+
+        function renderTranscript() {
+            const entries = state.transcriptEntries.slice(-30);
+            el.transcriptList.innerHTML = "";
+
+            if (!entries.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty-state";
+                empty.textContent = "Your call transcript will appear here once either side starts speaking.";
+                el.transcriptList.appendChild(empty);
+                return;
+            }
+
+            entries.forEach((entry) => {
+                const card = document.createElement("article");
+                card.className = `message ${entry.role}`;
+
+                const label = document.createElement("div");
+                label.className = "message-label";
+                label.textContent = entry.label;
+
+                const text = document.createElement("div");
+                text.className = "message-text";
+                text.textContent = entry.text;
+
+                const time = document.createElement("div");
+                time.className = "message-time";
+                time.textContent = entry.timestamp.toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                });
+
+                card.append(label, text, time);
+                el.transcriptList.appendChild(card);
+            });
+
+            el.transcriptList.scrollTop = el.transcriptList.scrollHeight;
+        }
+
+        function startMeterLoop() {
+            if (state.meterFrame) {
+                cancelAnimationFrame(state.meterFrame);
+            }
+
+            const localData = new Uint8Array(32);
+
+            const tick = () => {
+                if (state.localAnalyser) {
+                    state.localAnalyser.getByteFrequencyData(localData);
+                    const normalized = average(localData) / 255;
+                    animateMeter("local", normalized);
+                } else {
+                    animatePassiveMeter("local", state.connected ? 0.2 : 0.08);
+                }
+
+                const remoteIntensity = state.connected
+                    ? (el.agentOrb.classList.contains("speaking") ? 0.92 : el.agentOrb.classList.contains("thinking") ? 0.45 : 0.2)
+                    : 0.08;
+                animatePassiveMeter("agent", remoteIntensity);
+                state.meterFrame = requestAnimationFrame(tick);
+            };
+
+            tick();
+        }
+
+        function animateMeter(target, intensity) {
+            const bars = meterNodes[target];
+            bars.forEach((bar, index) => {
+                const variance = 0.35 + Math.abs(Math.sin((Date.now() / 220) + index)) * 0.9;
+                const height = 10 + Math.max(0.1, intensity) * variance * 30;
+                bar.style.height = `${Math.min(48, height)}px`;
+            });
+        }
+
+        function animatePassiveMeter(target, intensity) {
+            animateMeter(target, intensity * (0.65 + Math.random() * 0.25));
+        }
+
+        function resetMeter(target) {
+            meterNodes[target].forEach((bar, index) => {
+                bar.style.height = `${12 + (index % 3) * 4}px`;
+            });
+        }
+
+        function average(values) {
+            if (!values.length) return 0;
+            let total = 0;
+            for (const value of values) total += value;
+            return total / values.length;
+        }
+
+        async function safeJson(response) {
+            try {
+                return await response.json();
+            } catch (error) {
+                return null;
+            }
+        }
+
+        resetMeter("local");
+        resetMeter("agent");
+        renderTranscript();
+    </script>
+</body>
+</html>

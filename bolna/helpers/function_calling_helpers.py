@@ -2,9 +2,9 @@ import asyncio
 import json
 
 import aiohttp
-from bolna.helpers.logger_config import configure_logger
-from bolna.enums import LogComponent, LogDirection
-from bolna.helpers.utils import convert_to_request_log, format_error_message
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.enums import LogComponent, LogDirection
+from zypcaller.helpers.utils import convert_to_request_log, format_error_message
 
 logger = configure_logger(__name__)
 

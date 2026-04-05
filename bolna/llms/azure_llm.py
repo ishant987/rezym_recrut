@@ -5,13 +5,13 @@ from urllib.parse import urlparse
 from dotenv import load_dotenv
 from openai import AsyncAzureOpenAI, AsyncOpenAI, AuthenticationError, PermissionDeniedError, NotFoundError, RateLimitError, APIError, APIConnectionError, BadRequestError
 
-from bolna.constants import DEFAULT_LANGUAGE_CODE, GPT5_MODEL_PREFIX
-from bolna.enums import ReasoningEffort, Verbosity
-from bolna.helpers.utils import convert_to_request_log, compute_function_pre_call_message, now_ms
+from zypcaller.constants import DEFAULT_LANGUAGE_CODE, GPT5_MODEL_PREFIX
+from zypcaller.enums import ReasoningEffort, Verbosity
+from zypcaller.helpers.utils import convert_to_request_log, compute_function_pre_call_message, now_ms
 from .openai_base import OpenAICompatibleLLM
 from .tool_call_accumulator import ToolCallAccumulator
 from .types import LLMStreamChunk, LatencyData
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 load_dotenv()

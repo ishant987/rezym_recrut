@@ -7,7 +7,7 @@ import uuid
 import traceback
 from dotenv import load_dotenv
 from .default import DefaultOutputHandler
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 logger = configure_logger(__name__)
 load_dotenv()
 

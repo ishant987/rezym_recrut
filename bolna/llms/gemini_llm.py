@@ -5,8 +5,8 @@ import base64
 from typing import AsyncIterable
 from google import genai
 from google.genai import types
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import now_ms, compute_function_pre_call_message, convert_to_request_log
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import now_ms, compute_function_pre_call_message, convert_to_request_log
 from .llm import BaseLLM
 from .types import LLMStreamChunk, LatencyData, FunctionCallPayload
 
@@ -41,18 +41,18 @@ class GeminiLLM(BaseLLM):
         self.client = genai.Client(api_key=api_key)
 
         self.api_params = kwargs.get("api_tools", {}).get('tools_params', {})
-        bolna_tools = kwargs.get("api_tools", {}).get('tools', [])
+        zypcaller_tools = kwargs.get("api_tools", {}).get('tools', [])
 
         gemini_declarations = []
-        if bolna_tools:
-            if isinstance(bolna_tools, str):
+        if zypcaller_tools:
+            if isinstance(zypcaller_tools, str):
                 try:
-                    bolna_tools = json.loads(bolna_tools)
+                    zypcaller_tools = json.loads(zypcaller_tools)
                 except json.JSONDecodeError:
                     logger.error("Failed to parse tool definitions as JSON")
-                    bolna_tools = []
+                    zypcaller_tools = []
 
-            for tool in bolna_tools:
+            for tool in zypcaller_tools:
                 if tool.get('type') == 'function':
                     func = tool['function']
                     gemini_declarations.append(types.FunctionDeclaration(
@@ -68,8 +68,8 @@ class GeminiLLM(BaseLLM):
                     ))
 
         self.gemini_tools = [types.Tool(function_declarations=gemini_declarations)] if gemini_declarations else None
-        # Keep raw bolna tools list for required-param validation at call time
-        self.bolna_tools_raw = bolna_tools if isinstance(bolna_tools, list) else []
+        # Keep raw zypcaller tools list for required-param validation at call time
+        self.zypcaller_tools_raw = zypcaller_tools if isinstance(zypcaller_tools, list) else []
         self.thinking_budget = kwargs.get("thinking_budget", 0)
         self.run_id = kwargs.get("run_id", None)
         self.language = kwargs.get("language", "en")
@@ -80,7 +80,7 @@ class GeminiLLM(BaseLLM):
         logger.info(f"[GeminiLLM] Initialized model={self.model} tools={[d.name for d in gemini_declarations] if gemini_declarations else None} thinking_budget={self.thinking_budget}")
 
     def _prepare_history(self, messages):
-        """Translate Bolna roles (OpenAI-style) to Gemini-style roles and parts."""
+        """Translate zypcaller roles (OpenAI-style) to Gemini-style roles and parts."""
         system_instruction = ""
         history = []
 
@@ -313,7 +313,7 @@ class GeminiLLM(BaseLLM):
                             func_conf = self.api_params.get(fn_name, {})
 
                             tool_spec = next(
-                                (t for t in self.bolna_tools_raw
+                                (t for t in self.zypcaller_tools_raw
                                  if (t.get('type') == 'function' and t['function']['name'] == fn_name)
                                  or (t.get('name') == fn_name)),
                                 None

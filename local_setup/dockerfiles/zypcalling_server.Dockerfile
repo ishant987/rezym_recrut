@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install uvicorn
 
-# Install common dependencies that bolna requires
+# Install common dependencies that zypcaller requires
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install \
     python-dotenv \
@@ -34,14 +34,18 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     tqdm \
     requests
 
-# Install bolna package with verbose output for debugging
+# Copy and install the bolna/zypcaller package from local source
+# pyproject.toml expects package dir named "zypcaller", source dir is "bolna"
+COPY bolna /app/zypcaller
+COPY pyproject.toml /app/pyproject.toml
+COPY requirements.txt /app/requirements.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --verbose git+https://github.com/bolna-ai/bolna@master || \
+    pip install --verbose /app || \
     (echo "Failed to install bolna package. See error above." && exit 1)
 
 # Copy application files
-COPY quickstart_server.py /app/
-COPY presets /app/presets
+COPY local_setup/quickstart_server.py /app/
+COPY local_setup/presets /app/presets
 
 EXPOSE 5001
 

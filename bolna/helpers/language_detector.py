@@ -3,11 +3,11 @@ import json
 import time
 import asyncio
 import uuid
-from bolna.llms import OpenAiLLM
-from bolna.prompts import LANGUAGE_DETECTION_PROMPT
-from bolna.enums import LogComponent, LogDirection
-from bolna.helpers.utils import convert_to_request_log
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.llms import OpenAiLLM
+from zypcaller.prompts import LANGUAGE_DETECTION_PROMPT
+from zypcaller.enums import LogComponent, LogDirection
+from zypcaller.helpers.utils import convert_to_request_log
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 

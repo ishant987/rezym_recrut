@@ -1,6 +1,6 @@
 import asyncio
-from bolna.assistant import Assistant
-from bolna.models import LlmAgent, SimpleLlmAgent
+from zypcaller.assistant import Assistant
+from zypcaller.models import LlmAgent, SimpleLlmAgent
 
 
 async def main():

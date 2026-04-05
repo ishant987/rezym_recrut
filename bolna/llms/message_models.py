@@ -2,7 +2,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from bolna.enums import ChatRole, ResponseItemType
+from zypcaller.enums import ChatRole, ResponseItemType
 
 
 class ChatToolCallFunction(BaseModel):

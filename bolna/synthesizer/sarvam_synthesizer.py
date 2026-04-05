@@ -11,9 +11,9 @@ import json
 import base64
 from collections import deque
 from .base_synthesizer import BaseSynthesizer
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import create_ws_data_packet, get_synth_audio_format, resample, wav_bytes_to_pcm
-from bolna.constants import SARVAM_MODEL_SAMPLING_RATE_MAPPING
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import create_ws_data_packet, get_synth_audio_format, resample, wav_bytes_to_pcm
+from zypcaller.constants import SARVAM_MODEL_SAMPLING_RATE_MAPPING
 
 logger = configure_logger(__name__)
 

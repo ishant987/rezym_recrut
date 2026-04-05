@@ -1,4 +1,4 @@
-# Bolna API Documentation
+# zypcaller API Documentation
 
 ## Endpoints
 

@@ -2,8 +2,8 @@ import os
 import requests
 from requests.auth import HTTPBasicAuth
 from dotenv import load_dotenv
-from bolna.input_handlers.telephony import TelephonyInputHandler
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.input_handlers.telephony import TelephonyInputHandler
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 load_dotenv()

@@ -4,9 +4,9 @@ import asyncio
 import time
 import xml.sax.saxutils as sax
 from dotenv import load_dotenv
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import create_ws_data_packet
-from bolna.memory.cache.inmemory_scalar_cache import InmemoryScalarCache
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import create_ws_data_packet
+from zypcaller.memory.cache.inmemory_scalar_cache import InmemoryScalarCache
 from .base_synthesizer import BaseSynthesizer
 import azure.cognitiveservices.speech as speechsdk
 from azure.cognitiveservices.speech import CancellationErrorCode

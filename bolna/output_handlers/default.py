@@ -3,7 +3,7 @@ import uuid
 import time
 import base64
 from dotenv import load_dotenv
-from bolna.helpers.logger_config import configure_logger
+from zypcaller.helpers.logger_config import configure_logger
 
 logger = configure_logger(__name__)
 load_dotenv()

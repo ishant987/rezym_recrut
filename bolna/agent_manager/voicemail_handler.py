@@ -5,10 +5,10 @@ import os
 import time
 from typing import Optional, TYPE_CHECKING
 
-from bolna.enums import HangupReason, LogComponent, LogDirection
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.utils import convert_to_request_log, format_messages
-from bolna.prompts import VOICEMAIL_DETECTION_PROMPT
+from zypcaller.enums import HangupReason, LogComponent, LogDirection
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.utils import convert_to_request_log, format_messages
+from zypcaller.prompts import VOICEMAIL_DETECTION_PROMPT
 
 if TYPE_CHECKING:
     from .task_manager import TaskManager

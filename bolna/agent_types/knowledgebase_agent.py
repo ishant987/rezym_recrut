@@ -4,15 +4,15 @@ import json
 import time
 from typing import List, Tuple, AsyncGenerator, Optional, Dict
 
-from bolna.models import *
-from bolna.agent_types.base_agent import BaseAgent
-from bolna.helpers.logger_config import configure_logger
-from bolna.helpers.rag_service_client import RAGServiceClientSingleton
-from bolna.helpers.utils import now_ms, format_messages
-from bolna.llms.types import LLMStreamChunk, LatencyData
-from bolna.providers import SUPPORTED_LLM_PROVIDERS
-from bolna.llms import OpenAiLLM
-from bolna.prompts import VOICEMAIL_DETECTION_PROMPT
+from zypcaller.models import *
+from zypcaller.agent_types.base_agent import BaseAgent
+from zypcaller.helpers.logger_config import configure_logger
+from zypcaller.helpers.rag_service_client import RAGServiceClientSingleton
+from zypcaller.helpers.utils import now_ms, format_messages
+from zypcaller.llms.types import LLMStreamChunk, LatencyData
+from zypcaller.providers import SUPPORTED_LLM_PROVIDERS
+from zypcaller.llms import OpenAiLLM
+from zypcaller.prompts import VOICEMAIL_DETECTION_PROMPT
 
 logger = configure_logger(__name__)
 

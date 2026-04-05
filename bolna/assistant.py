@@ -1,5 +1,5 @@
-from bolna.models import *
-from bolna.agent_manager import AssistantManager
+from zypcaller.models import *
+from zypcaller.agent_manager import AssistantManager
 
 class Assistant:
     def __init__(self, name = "trial_agent"):
